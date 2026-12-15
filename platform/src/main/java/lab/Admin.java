@@ -37,6 +37,65 @@ public class Admin {
   private void event(long actor,String action,String detail) {
     db.update("insert into admin_events(actor,action_name,detail) values(?,?,?)",actor,action,detail);
   }
+  @GetMapping("/reports/{report}")
+  Object report(Principal p, @PathVariable String report,
+                @RequestParam(defaultValue="") String search,
+                @RequestParam(defaultValue="0") int page) {
+    authorize(p);
+    check(search.length()<=120 && page>=0 && page<=1000000);
+    // All query fragments are fixed here. Only the search text and offset are parameters.
+    String query = switch(report) {
+      case "progress" -> """
+        select u.id, u.display_name learner, u.email, count(s.lesson) completed,
+          (select count(*) from certificates t where t.student=u.id) certificates,
+          max(s.completed_at) last_completion
+        from users u left join student_progress s on s.student=u.id
+        where u.authority='STUDENT'
+        group by u.id
+        """;
+      case "quizzes" -> """
+        select l.id,c.title course,l.title lesson,count(distinct q.student) learners,
+          count(q.id) attempts, count(case when q.passed=1 then 1 end) passed,
+          round(100*avg(q.passed),1) pass_percent
+        from lessons l join courses c on c.id=l.course left join quiz_attempts q on q.lesson=l.id
+        group by l.id,c.title
+        """;
+      case "certificates" -> """
+        select u.id learner_id,u.display_name learner,u.email,c.title course,t.issued,t.course course_id
+        from certificates t join users u on u.id=t.student join courses c on c.id=t.course
+        """;
+      case "devices" -> """
+        select d.id,d.title device,u.display_name owner_name,u.email,d.threshold,
+          if(d.automation,'Enabled','Disabled') automation,
+          (select s.created_at from sensor_data s where s.device=d.id order by s.id desc limit 1) last_sample
+        from virtual_devices d join users u on u.id=d.owner
+        """;
+      case "audit" -> """
+        select e.id,u.display_name actor,u.email,e.action_name,e.detail,e.happened
+        from admin_events e join users u on u.id=e.actor
+        """;
+      default -> throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST);
+    };
+    String fields = switch(report) {
+      case "progress" -> "learner,email";
+      case "quizzes" -> "course,lesson";
+      case "certificates" -> "learner,email,course";
+      case "devices" -> "device,owner_name,email";
+      default -> "actor,email,action_name,detail";
+    };
+    String order = switch(report) {
+      case "progress" -> "last_completion desc,id";
+      case "quizzes" -> "attempts desc,id";
+      case "certificates" -> "issued desc,learner_id,course_id";
+      default -> "id desc";
+    };
+    String sql = "select * from (" + query +
+      ") r where locate(lower(?),lower(concat_ws(' ', " + fields + ")))>0 order by " +
+      order + " limit 51 offset ?";
+    var rows = db.queryForList(sql,search.strip(),page*50);
+    return Map.of("rows",rows.subList(0,Math.min(50,rows.size())),"more",rows.size()>50);
+  }
+
   @GetMapping Object dashboard(Principal p) {
     authorize(p);
     return Map.of(

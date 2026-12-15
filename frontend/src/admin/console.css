@@ -234,3 +234,41 @@
   letter-spacing: 0;
   font-weight: 500;
 }
+
+.admReport .reportScroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.admReport table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.admReport th,
+.admReport td {
+  padding: 12px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  min-width: 90px;
+}
+.admReport th {
+  white-space: nowrap;
+  color: var(--muted);
+  background: var(--bg);
+}
+.admReport td {
+  border-top: 1px solid var(--border);
+}
+.admReport tr:hover td {
+  background: var(--bg);
+}
+.admReport .admTools:last-child {
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+.admReport button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}

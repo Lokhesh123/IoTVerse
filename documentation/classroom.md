@@ -12,6 +12,8 @@ Guests can practice. Signed-in learners can retry quizzes and earn a certificate
 
 ## Administration
 
+The admin console includes five read-only reports. Search by name or email in Learner progress, Certificates and Device inventory. Quiz results accepts a course or lesson title and counts every attempt, including retries. Audit log searches administrator names, emails, actions and details across recorded events. Refresh reloads the current page. Export page CSV downloads up to 50 displayed records with original timestamps. Keep exports private because they can include personal details. Device access keys are excluded.
+
 Administrators work in a separate console at **/admin** (for example http://127.0.0.1:5011/admin), with its own sign-in. Students and instructors are refused there. Administrators also see **Admin console ↗** in the classroom sidebar. Register the first administrator in the classroom under Account with ADMIN_CODE, then sign in at /admin. Only administrators can use the management endpoints. The dashboard refresh button reloads the classroom and admin data. Catalog changes appear on the next page load in other browsers.
 
 - **Overview** shows account and project counts, seven-day registrations, open grading work, quiz results, lesson progress, certificates and the last 30 administrative changes. Learners are counted once per course when they complete a lesson.

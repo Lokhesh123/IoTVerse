@@ -4,6 +4,10 @@ import {
   Users,
   BookOpen,
   Cpu,
+  ChartColumn,
+  GraduationCap,
+  Award,
+  History,
   ClipboardList,
   Settings,
   FileCode2,
@@ -20,6 +24,7 @@ import { api, type Catalog, type Me } from "../school/api";
 import { applyCatalog } from "../school/config";
 import { Admin } from "../school/Admin";
 import type { Project } from "../model";
+import { Reports, isReport } from "./Reports";
 import { Sketches } from "./Sketches";
 import { Libraries } from "./Libraries";
 import { FlashSettings } from "./FlashSettings";
@@ -34,6 +39,11 @@ const SECTIONS = [
   ["Users", Users, 1],
   ["Courses", BookOpen, 2],
   ["Assignments", ClipboardList, 5],
+  ["Learner progress", GraduationCap, -1],
+  ["Quiz results", ChartColumn, -1],
+  ["Certificates", Award, -1],
+  ["Device inventory", Cpu, -1],
+  ["Audit log", History, -1],
   ["Sketches", FileCode2, -1],
   ["Libraries", Library, -1],
   ["Boards & flashing", Usb, -1],
@@ -203,7 +213,9 @@ export function AdminApp({
           <div className="heading">
             <h2>{section}</h2>
           </div>
-          {panel >= 0 ? (
+          {isReport(section) ? (
+            <Reports key={section} name={section} />
+          ) : panel >= 0 ? (
             <Admin
               key="admin"
               panel={panel}
