@@ -1,21 +1,54 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { sample, part, parse } from "../src/model";
+import { sample, part, parse, source } from "../src/model";
 import { network } from "../src/simulator/wiring/network";
 import { uno, flash } from "../src/simulator/engine/uno";
-async function compile(code: string) {
-  const r = await fetch(
-    (process.env.LAB_URL || "http://127.0.0.1:18081") + "/api/compile",
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/octet-stream" },
-      body: code,
-    },
-  );
-  const data = await r.json();
-  assert.ok(r.ok, data.diagnostics);
-  return data.hex;
-}
+import { compile } from "./lab";
+test("RGB channels, timing and multiple Arduino tabs", async () => {
+  const p = sample(-1);
+  p.nodes = [part("uno", 0, 0), part("rgb", 200, 10)];
+  p.code =
+    "void setup(){pinMode(9,OUTPUT);pinMode(10,OUTPUT);pinMode(11,OUTPUT);} void loop(){pulse();}";
+  p.files = {
+    "helpers.ino":
+      "void pulse(){digitalWrite(9,HIGH);analogWrite(10,128);delay(5);digitalWrite(9,LOW);delay(5);}",
+  };
+  for (const [i, color] of ["R", "G", "B"].entries()) {
+    const id = "r" + i;
+    p.nodes.push(part("res", 0, 0, id));
+    p.edges.push(
+      {
+        id: "a" + i,
+        source: "uno",
+        sourceHandle: "D" + (9 + i),
+        target: id,
+        targetHandle: "1",
+      },
+      {
+        id: "b" + i,
+        source: id,
+        sourceHandle: "2",
+        target: "rgb",
+        targetHandle: color,
+      },
+    );
+  }
+  p.edges.push({
+    id: "g",
+    source: "uno",
+    sourceHandle: "GND",
+    target: "rgb",
+    targetHandle: "K",
+  });
+  const cpu = uno(await compile(source(parse(JSON.stringify(p)))), network(p));
+  cpu.step();
+  const f = cpu.step();
+  assert.ok(Math.abs(f.values["rgb:R"] - 0.5) < 0.04);
+  assert.ok(Math.abs(f.values["rgb:G"] - 0.5) < 0.04);
+  assert.equal(f.values["rgb:B"], 0);
+  const edges = f.transitions!.D9;
+  assert.ok(Math.abs(Math.abs(edges[2]) - Math.abs(edges[1]) - 5000) < 50);
+});
 test("project import round-trips and rejects damaged files", () => {
   const p = sample(2);
   // Runtime fields React Flow adds before export must not survive import.

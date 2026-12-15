@@ -3,3 +3,6 @@
 **/target
 .git
 .env
+
+**/test-results
+**/.env

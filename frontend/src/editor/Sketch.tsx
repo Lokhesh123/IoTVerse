@@ -8,11 +8,13 @@ Object.assign(self, {
 });
 loader.config({ monaco });
 export function Sketch({
+  filename,
   code,
   dark,
   log,
   change,
 }: {
+  filename: string;
   code: string;
   dark: boolean;
   log: string;
@@ -25,7 +27,13 @@ export function Sketch({
       model,
       "avr",
       Array.from(
-        log.matchAll(/sketch\.ino:(\d+):(\d+): (?:fatal )?error: (.+)/g),
+        Array.from(
+          log.matchAll(
+            /([a-zA-Z0-9_]+\.ino):(\d+):(\d+): (?:fatal )?error: (.+)/g,
+          ),
+        )
+          .filter((m) => m[1] === filename)
+          .map((m) => m.slice(1)),
         (m) => ({
           startLineNumber: +m[1],
           endLineNumber: +m[1],
@@ -36,7 +44,7 @@ export function Sketch({
         }),
       ),
     );
-  }, [log, model]);
+  }, [log, model, filename]);
   return (
     <Editor
       theme={dark ? "vs-dark" : "vs"}

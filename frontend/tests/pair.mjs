@@ -1,0 +1,48 @@
+import {chromium,expect} from "@playwright/test"
+import {randomUUID} from "node:crypto"
+const b=await chromium.launch({channel:"chrome"})
+const url=process.env.LAB_URL||"http://127.0.0.1:8088"
+const prefix=randomUUID()
+console.log("Session test users",prefix)
+async function open(name){
+ const p=await b.newPage()
+ p.setDefaultTimeout(15000)
+ await p.goto(url)
+ await p.getByRole("button",{name:"Learn",exact:true}).click()
+ await p.getByRole("button",{name:"Account",exact:true}).first().click()
+ if(!await p.getByText("Create account",{exact:true}).isVisible())await p.locator(".school aside").getByText("Account").click()
+ await p.getByText("Create account",{exact:true}).click()
+ await p.getByPlaceholder("Display name").fill(name)
+ await p.getByPlaceholder("Email address").fill(prefix+name+"@example.test")
+ await p.getByPlaceholder("Password").fill(randomUUID())
+ await p.getByText("Register",{exact:true}).click()
+ await p.getByText("Signed in.").waitFor()
+ await p.getByText("Dashboard",{exact:true}).click()
+ await p.getByText("PWM dimmer",{exact:true}).first().click()
+ return p
+}
+try{
+ const a=await open("host"),c=await open("peer")
+ await a.getByText("Run",{exact:true}).click()
+ await a.getByText("Pause",{exact:true}).waitFor({timeout:40000})
+ await a.getByText("Pair",{exact:true}).click()
+ await a.getByText("Host live lab").click()
+ const code=await a.locator(".console code").innerText()
+ await c.getByText("Pair",{exact:true}).click()
+ c.once("dialog",d=>d.accept(code))
+ await c.getByText("Join live lab").click()
+ await c.locator(".console input").press("End")
+ await expect(a.getByRole("slider")).toHaveValue("100")
+ await expect(c.locator(".console pre")).toContainText("D9 duty · 1.00")
+ await a.getByText("Leave room").click()
+ await expect(c.locator(".console pre")).toContainText("expired")
+ console.log("Live input, duty samples and session revocation passed")
+ await a.getByText("Dashboard",{exact:true}).click()
+ await a.getByText("Blink an LED",{exact:true}).first().click()
+ await a.getByText("Run",{exact:true}).click()
+ await a.getByText("Pause",{exact:true}).waitFor({timeout:40000})
+ await a.getByText("Guide",{exact:true}).click()
+ await a.getByLabel("Blink target").selectOption("1000")
+ await expect(a.locator(".console pre")).toContainText("Practical passed",{timeout:20000})
+ console.log("Blink guided evaluation passed")
+}finally{await b.close()}

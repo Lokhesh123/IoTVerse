@@ -1,0 +1,200 @@
+.school {
+  display: grid;
+  grid-template-columns: 195px minmax(0, 1fr);
+  gap: 30px;
+  max-width: 1220px;
+}
+.school aside {
+  align-self: start;
+  display: grid;
+  gap: 5px;
+  position: sticky;
+  top: 24px;
+}
+.school aside button {
+  justify-content: start;
+}
+.school aside small {
+  padding: 12px;
+  color: var(--muted);
+}
+.school article {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin: 18px 0;
+  padding: 24px;
+  overflow-wrap: anywhere;
+}
+.school .heading,
+.filters,
+.widgets {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.school .heading {
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.school p,
+.school h4,
+.school details,
+.school progress,
+.school meter {
+  margin: 14px 0;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+.school progress,
+.school meter {
+  width: 100%;
+  accent-color: #2563eb;
+}
+.school input:not([type="checkbox"]),
+.school textarea,
+.school select,
+.choice {
+  padding: 10px 12px;
+  background: var(--bg);
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  max-width: 100%;
+  min-width: 0;
+}
+.school form {
+  display: grid;
+  gap: 12px;
+  max-width: 580px;
+  margin: 16px 0;
+}
+.school summary {
+  cursor: pointer;
+  color: var(--blue);
+}
+.school pre {
+  height: auto;
+  max-height: 350px;
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 16px;
+  line-height: 1.6;
+}
+.school h4 {
+  font-weight: bold;
+}
+.school [role="status"] {
+  background: var(--soft);
+  color: var(--blue);
+  padding: 12px 16px;
+  border-radius: 9px;
+}
+.school .review {
+  border-top: 1px solid var(--border);
+  margin-top: 18px;
+  padding-top: 16px;
+}
+.school .certificate {
+  text-align: center;
+  border: 5px double var(--blue);
+  padding: 36px;
+}
+.certificate button {
+  margin: auto;
+}
+.widgets {
+  align-items: stretch;
+}
+.widgets article {
+  flex: 1 1 42%;
+  margin: 0;
+  cursor: grab;
+}
+.partArt {
+  height: 190px;
+  margin: 24px auto;
+}
+header nav {
+  overflow-x: auto;
+  white-space: nowrap;
+}
+@media (max-width: 980px) {
+  header .brand {
+    margin-right: 0;
+  }
+  header nav button {
+    padding: 8px;
+  }
+  .school {
+    grid-template-columns: 100%;
+    gap: 16px;
+  }
+  .school aside {
+    display: flex;
+    overflow: auto;
+    position: static;
+    white-space: nowrap;
+  }
+  .school aside small {
+    display: none;
+  }
+  .school article {
+    padding: 15px;
+  }
+}
+@media print {
+  header,
+  .school aside,
+  .school .content > :not(.printing),
+  .printing button {
+    display: none !important;
+  }
+  .school {
+    display: block;
+  }
+  .printing {
+    color: #172554 !important;
+    background: white !important;
+  }
+}
+
+.beginnerStart {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 18px 20px;
+  margin: 18px 0;
+  background: var(--soft);
+  border-radius: 14px;
+}
+.beginnerStart strong,
+.beginnerStart span {
+  display: block;
+}
+.beginnerStart span,
+.firstLab .labHint {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.firstLab h3 {
+  margin-top: 24px;
+}
+.firstLab hr {
+  margin: 22px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+.firstLab .heading:last-child {
+  margin: 22px 0 0;
+}
+.firstLab .choice {
+  text-align: left;
+  white-space: normal;
+}
+.firstLab .choice.active {
+  border-color: var(--blue);
+}

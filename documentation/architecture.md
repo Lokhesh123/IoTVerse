@@ -1,4 +1,6 @@
-# Phase 1 architecture
+# Architecture
+
+Phase 1 is the offline workbench. Phase 2 puts the board on a real MQTT broker. Phase 3 hangs real chips off its I2C and SPI buses.
 
 | Directory | Responsibility |
 | --- | --- |
@@ -11,6 +13,10 @@
 | backend/src/main/java/lab | Spring Boot 3 REST endpoint and constrained job launcher |
 | compiler-service | Disposable Arduino CLI toolchain image |
 | nginx | Static SPA and API reverse proxy |
+| frontend/src/simulator/engine/devices.ts | Chip models answering the I2C and SPI protocols |
+| frontend/src/net | Frame codec and a minimal MQTT 3.1.1 client, shared by the app and the tests |
+| shared/arduino | The IoTVerse library the firmware compiles against |
+| mqtt | Mosquitto broker with MQTT and WebSocket listeners |
 | frontend/tests | Node integration suite and Playwright acceptance checks |
 
 ## Execution
@@ -27,9 +33,56 @@ POST /api/compile accepts application/octet-stream containing 1 to 32768 bytes o
 curl -H "Content-Type: application/octet-stream" --data-binary @sketch.ino http://127.0.0.1:8088/api/compile
 ```
 
+## Cloud messaging
+
+An Uno has no network, so the circuit needs an ESP-01 module wired to 5V, a
+ground pin, TX to D0 and RX to D1, which are the pins the USART really uses.
+Checks refuses any other wiring and the board stays off the air until it is
+right. The sketch includes `IoTVerse.h` and calls `IoT.begin()`, `IoT.publish()`,
+`IoT.subscribe()` and `IoT.loop()`. The library frames those calls over the one
+UART alongside ordinary console text; `shared/protocol.md` is the contract and a
+test asserts the C++ and TypeScript sides agree on it.
+
+The browser splits the transmitted stream into console text and frames, relays
+frames to Mosquitto over a WebSocket, and feeds broker messages back into the
+receive register one byte at a time, respecting the single receive register and
+the 64-byte ring buffer behind it. Topics become `iotverse/<device>/<topic>`.
+Nothing is simulated: the firmware is compiled AVR code, the broker is a real
+Mosquitto, and anything else on it sees the same traffic. The Network tab shows
+both directions and can send a message by hand.
+
+The browser reaches the broker at `/mqtt`, which nginx upgrades to the
+WebSocket listener, so the lab still publishes one port. The broker also listens
+on 127.0.0.1:1883 and 127.0.0.1:9001 for your own tools. It is anonymous and
+unauthenticated, which is the same trust boundary as the Docker socket: a
+trusted development machine only.
+
 ## Project files
 
 A project is JSON with `name`, `code` and React Flow `nodes` and `edges`. Export writes the live draft. Import rebuilds it field by field and keeps nothing else: an unknown part kind, a duplicate id, a wire to a missing part, a pin the part does not have, a sketch over 32768 characters, more than 64 parts or malformed JSON are refused with a message and the draft is left alone. Positions are rounded and clamped, part values clamped to 0–100, a held button released, wire colours accepted only as `#rrggbb` and runtime fields such as `selected` and `measured` dropped. Hand-written files work if they satisfy those rules.
+
+## Buses and chips
+
+The ATmega328P has one TWI and one SPI peripheral, and both are now wired to
+device models in `engine/devices.ts`. Each answers the protocol its real
+counterpart answers, so a sketch drives them with the ordinary Wire, SPI and
+Servo libraries and no part of the path is a stub.
+
+| Chip | Bus | Pins | What the model does |
+| --- | --- | --- | --- |
+| LM75 | I2C at 0x48 | SDA A4, SCL A5 | Returns the dialled temperature as an 11-bit reading in eighths of a degree |
+| SSD1306 | I2C at 0x3C | SDA A4, SCL A5 | Keeps 1024 bytes of display memory, honouring the column and page windows Adafruit_SSD1306 sets |
+| MAX7219 | SPI | DIN D11, CS D10, CLK D13 | Latches register and data pairs on each chip select and lights the rows |
+| SG90 servo | Timed pin | SIG any digital pin | Recovers its angle from the pulse width, 544 to 2400 microseconds |
+| Piezo buzzer | Timed pin | + any digital pin | Counts the toggle rate the tone timer produces |
+
+An address nobody answers is reported as a NACK, as the real bus would, so
+`Wire.endTransmission()` returns 2 and the sketch keeps running. Timing is not
+hand waved: a 1024-byte frame to the panel occupies the bus for the milliseconds
+it really takes, which is why `display()` costs more than the drawing does. The
+clock shares D13 with the built-in LED, so the matrix lesson makes it flicker
+exactly as a real board does. Devices keep their state across rewiring, so a
+panel does not forget its frame because a slider moved.
 
 ## Beginner experiments
 
@@ -38,9 +91,13 @@ A project is JSON with `name`, `code` and React Flow `nodes` and `edges`. Export
 | Blink an LED | D13 → 220 Ω → LED +, LED − → GND | ON and OFF alternate once per simulated second. Shorten both delays. |
 | Button control | Same LED plus button between D2 and GND2 | INPUT_PULLUP reads low when pressed. Invert the condition as a challenge. |
 | PWM dimmer | D9 → 220 Ω → LED +, LED − → GND, pot VCC → 5V, GND → GND2, SIG → A0 | ADC spans 0–1023. Divide by four for PWM. Try reversing the mapping. |
+| Cloud messaging | Same LED plus LM75 and ESP-01 | The sensor reading reaches the broker and a reply switches the LED. |
+| Temperature screen | LM75 and SSD1306 both on A4 and A5 | Two chips share one bus. The panel redraws when the dial moves. |
+| Servo and buzzer | Pot on A0, servo SIG on D9, buzzer + on D8 | The arm follows the pulse width and the tone starts past halfway. |
+| LED matrix | MAX7219 DIN D11, CS D10, CLK D13 | A diagonal shifts in. D13 flickers because the clock shares it. |
 
 ## Model boundaries
 
-One Uno per circuit. Digital levels and ideal 0–5 V potentiometer input are behavioral. LED brightness approximates positive duty difference. A resistor provides continuity and a series warning check, without current or thermal calculations. A mini breadboard joins a–e and f–j separately for each numbered column. GND and GND2 are common. Disconnected digital inputs default low except for pull-ups. Multiple drivers, floating analog noise, component damage, supply loading and general analog networks are outside the model. Checks cover board count, direct supply shorts, incomplete or reversed LED paths, missing series resistance and pot wiring. They cannot certify real hardware.
+Use one controller per circuit. The Uno R3 and classic Nano adapters use the same 16 MHz ATmega328P core. The Nano has its own header layout and Arduino CLI target. Digital levels and ideal 0–5 V potentiometer input are behavioral. LED brightness approximates positive duty difference. On a simple series path, LED duty is scaled by 220 Ω divided by total resistance, capped at full brightness. RGB channels use this approximation independently. Parallel resistance, current and thermal calculations are unsupported. A mini breadboard joins a–e and f–j separately for each numbered column. GND and GND2 are common. Disconnected digital inputs default low except for pull-ups. Multiple drivers, floating analog noise, component damage, supply loading and general analog networks are outside the model. Checks cover board count, direct supply shorts, incomplete or reversed LED paths, missing series resistance and pot wiring. They cannot certify real hardware.
 
-The board drawing simplifies headers. The red board switch is illustrative. Use the toolbar to reset. The simulator provides single-file Arduino C++ and UART output only. No external SPI or I²C devices, other boards, library manager, debugger, circuit history, cloud, accounts, teaching records, AI, MQTT or database are included. Later phases are intentionally deferred. For extensions add a typed part, SVG and pin layout, net behavior, example and tests. Use a separate CPU adapter for each architecture.
+The board drawing simplifies headers. The red board switch is illustrative. Use the toolbar to reset. The browser combines Arduino tabs into one compilation unit and maps diagnostics back to each tab. The main sketch comes first, followed by additional .ino tabs sorted by name. MQTT is QoS 0 with no retain, will, session or authentication, and the link is not reconnected automatically. Bus models cover the registers the lessons use rather than every datasheet corner, one chip answers each address, and the buses carry no pull-up, capacitance or clock stretching model. The servo and buzzer are read from the pin alone. Buzzer audio is opt-in via the volume selector. No torque or load is modeled. Sketches may use the libraries baked into the compiler image and no others. The [ESP32 and Arduino R4 catalog](boards.md) uses a C++ to WebAssembly runtime for the circuit canvas. Its Firmware ZIP builds use native Arduino cores in separate worker images. The optional UART preview boots the merged flash binary in an isolated Espressif QEMU container. Arbitrary library installations and a source debugger are unsupported. See classroom.md for the account, teaching, tutor and database services. For extensions add a typed part, SVG and pin layout, net behavior, example and tests. Use a separate CPU adapter for each architecture.

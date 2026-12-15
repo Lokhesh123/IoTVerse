@@ -1,0 +1,236 @@
+/* Administrator console at /admin. Reuses the classroom layout (.school) for
+   the sidebar and adds its own top bar, sign-in gate and editors. */
+.admTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(100deg, #0f172a, #1e293b);
+  color: #e2e8f0;
+  border-bottom: 1px solid #334155;
+  padding: 0 4%;
+  height: 64px;
+}
+.admTop .brand {
+  color: white;
+  margin: 0;
+  gap: 10px;
+}
+.admTop .brand i {
+  background: linear-gradient(135deg, #f59e0b, #ef4444);
+  color: white;
+}
+.admTop .brand span {
+  font-weight: 600;
+  color: #fbbf24;
+  letter-spacing: 0;
+}
+.admTop button {
+  color: #cbd5e1;
+}
+.admTop button:hover {
+  background: #ffffff14;
+  color: white;
+}
+.admGate {
+  display: grid;
+  place-items: center;
+  min-height: calc(100dvh - 64px);
+  padding: 24px;
+}
+.admLogin {
+  width: min(420px, 100%);
+  display: grid;
+  gap: 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px;
+  box-shadow: 0 30px 70px -30px #0f172a55;
+}
+.admLogin > i {
+  width: 52px;
+  height: 52px;
+  background: linear-gradient(135deg, #f59e0b, #ef4444);
+  color: white;
+  border-radius: 14px;
+}
+.admLogin h1 {
+  font-size: 26px;
+  letter-spacing: -0.8px;
+  margin: 4px 0 0;
+}
+.admLogin p {
+  margin: 0;
+  color: var(--muted);
+}
+.admLogin input {
+  padding: 11px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+}
+.admLogin small {
+  color: var(--muted);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.admError {
+  background: #fee2e2;
+  color: #991b1b !important;
+  padding: 10px 12px;
+  border-radius: 9px;
+}
+.admShell {
+  max-width: 1400px;
+}
+.admShell aside button {
+  gap: 10px;
+}
+.admTools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0 14px;
+}
+.admTools > input {
+  flex: 1 1 240px;
+}
+.admTools small {
+  color: var(--muted);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+.admTools button,
+.admActions button,
+.admLine button,
+.admUpload {
+  border: 1px solid var(--border);
+}
+.admUpload {
+  margin: 0;
+  padding: 9px 13px;
+  border-radius: 9px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink);
+}
+.admUpload input {
+  display: none;
+}
+.admTag.live {
+  background: #dcfce7;
+  color: #166534;
+}
+.dark .admTag.live {
+  background: #14532d88;
+  color: #bbf7d0;
+}
+.admSketch {
+  display: grid;
+  gap: 10px;
+}
+.admSketch > small {
+  color: var(--muted);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+.admEditor {
+  height: 460px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.admActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.admLog {
+  max-height: 240px;
+  font-size: 12px;
+}
+.admLibs .ver {
+  font:
+    600 12px ui-monospace,
+    monospace;
+  color: var(--muted);
+  margin-left: 6px;
+}
+.admLine > .lucide {
+  color: var(--blue);
+}
+.adminPanel .danger,
+.admLine .danger {
+  color: #dc2626;
+  border-color: #fca5a5;
+}
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.admSwitch {
+  display: flex;
+  align-items: flex-start;
+  justify-content: start;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  margin: 0;
+  cursor: pointer;
+}
+.admSwitch:last-child {
+  border-bottom: 0;
+}
+.admSwitch input {
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  accent-color: #2563eb;
+}
+.admSwitch span {
+  display: grid;
+  gap: 2px;
+}
+.admSwitch small,
+.adminPanel article > small {
+  color: var(--muted);
+  font-size: 13px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+.admField {
+  display: grid;
+  gap: 6px;
+  max-width: 420px;
+  margin: 12px 0;
+  font-weight: 600;
+}
+.school form.admTools {
+  display: flex;
+  max-width: none;
+  margin: 8px 0 14px;
+}
+.school .admUpload {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.adminPanel .admLine small {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+}

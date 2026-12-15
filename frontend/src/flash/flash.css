@@ -1,0 +1,253 @@
+.flashBack {
+  position: fixed;
+  inset: 0;
+  background: #0f172a66;
+  backdrop-filter: blur(3px);
+  display: grid;
+  place-items: center;
+  z-index: 100;
+  padding: 16px;
+}
+.flash {
+  width: min(560px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 30px 80px -20px #0f172a80;
+  padding: 18px 20px;
+  display: grid;
+  gap: 12px;
+}
+.fhead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.fhead > .lucide {
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--blue);
+}
+.fhead div {
+  flex: 1;
+}
+.fhead h3 {
+  margin: 0;
+}
+.fhead small {
+  color: var(--muted);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.fnote {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px solid #fde68a;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.dark .fnote {
+  background: #78350f44;
+  color: #fde68a;
+}
+.fsteps {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.fsteps li {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  padding: 8px;
+  border-radius: 9px;
+  background: var(--bg);
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 13px;
+}
+.fsteps li.now {
+  background: var(--soft);
+  color: var(--blue);
+}
+.fsteps li.ok {
+  background: #dcfce7;
+  color: #166534;
+}
+.dark .fsteps li.ok {
+  background: #14532d88;
+  color: #bbf7d0;
+}
+.fhelp {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.frow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  font-size: 13px;
+}
+.frow select {
+  background: var(--bg);
+  color: var(--ink);
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.factions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.factions button,
+.factions a,
+.fburn button {
+  border: 1px solid var(--border);
+}
+.fbar {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.fbar progress {
+  width: 100%;
+  height: 10px;
+  accent-color: #2563eb;
+}
+.flog {
+  margin: 0;
+  max-height: 180px;
+  height: auto;
+  background: #0b1220;
+  color: #cbd5e1;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font:
+    12px/1.55 ui-monospace,
+    monospace;
+}
+.flog.failed {
+  box-shadow: inset 3px 0 0 #ef4444;
+}
+.flog.done {
+  box-shadow: inset 3px 0 0 #22c55e;
+}
+.fcode {
+  margin: 0;
+  height: auto;
+  background: var(--bg);
+  border-radius: 8px;
+  font:
+    12px ui-monospace,
+    monospace;
+}
+.fburn {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  display: grid;
+  gap: 8px;
+}
+.fburn summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+}
+.fburn p {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 6px 0;
+}
+.flash .danger {
+  color: #dc2626;
+  border-color: #fca5a5;
+}
+.shareLib .fnote .lucide {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+}
+.shareLib .fnote div {
+  flex: 1;
+  line-height: 1.5;
+  font-size: 13px;
+}
+.shareFile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 14px;
+  border: 1.5px dashed var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 600;
+}
+.shareFile:hover {
+  border-color: var(--blue);
+  background: var(--soft);
+}
+.shareFile input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.shareAgree {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink);
+  font-weight: 500;
+}
+.shareAgree input {
+  margin-top: 3px;
+}
+.shareList {
+  display: grid;
+  gap: 6px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.shareList > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.shareList small {
+  color: var(--muted);
+}
+.flash .shareFile {
+  justify-content: flex-start;
+  flex-direction: row;
+}
+.flash .shareList small {
+  text-transform: none;
+  letter-spacing: 0;
+}
