@@ -1,0 +1,235 @@
+.certFrame {
+  container-type: inline-size;
+  width: 100%;
+  background: white;
+  color: #132c4a;
+  box-shadow: 0 6px 24px #132c4a14;
+}
+.certPaper {
+  position: relative;
+  isolation: isolate;
+  text-align: center;
+  min-height: 67cqw;
+  border: 1cqw solid #112c4b;
+  outline: 0.18cqw solid #b3893f;
+  outline-offset: -2.3cqw;
+  padding: 5cqw 8cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  font-family: Georgia, serif;
+  background: linear-gradient(135deg, #fbf6e9, white 25%, white 75%, #fbf6e9);
+  print-color-adjust: exact;
+}
+.certTrace {
+  position: absolute;
+  top: 1.4cqw;
+  left: 1.4cqw;
+  width: 22%;
+  color: #c3a267;
+  z-index: -1;
+}
+.certTrace.reverse {
+  top: auto;
+  left: auto;
+  bottom: 1.4cqw;
+  right: 1.4cqw;
+  transform: rotate(180deg);
+}
+.certBrand,
+.certCaps,
+.certFoot span,
+.certCopy {
+  font-family: system-ui, sans-serif;
+}
+.certBrand {
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  font-size: 2cqw;
+  font-weight: 700;
+  max-width: 70%;
+  justify-content: center;
+}
+.certBrand svg {
+  width: 3cqw;
+  height: 3cqw;
+  flex: none;
+}
+.certTitle {
+  font-size: 7.6cqw;
+  margin-top: 2.6cqw;
+  letter-spacing: 0.05em;
+}
+.certCaps,
+.certFoot span {
+  color: #8b6220;
+  letter-spacing: 0.28em;
+  font-size: 1.7cqw;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.certCopy {
+  margin-top: 3cqw;
+  font-size: 1.8cqw;
+  color: #495a71;
+}
+.certName {
+  font-style: italic;
+  padding: 1cqw 3cqw;
+  border-bottom: 0.15cqw solid #c3a267;
+  color: #123e69;
+  max-width: 100%;
+}
+.certCourse {
+  font-weight: bold;
+  margin-top: 1cqw;
+  max-width: 100%;
+}
+.certFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  width: 94%;
+  font-size: 2.1cqw;
+  margin-top: 3cqw;
+}
+.certFoot > div:not(.certSeal) {
+  width: 33%;
+}
+.certFoot span {
+  display: block;
+  font-size: 1.25cqw;
+  letter-spacing: 0.16em;
+  margin-top: 0.7cqw;
+}
+.certSeal {
+  border: 0.55cqw double #c3a267;
+  border-radius: 50%;
+  width: 8cqw;
+  height: 8cqw;
+  display: grid;
+  place-items: center;
+  color: #966e2a;
+}
+.certSeal svg {
+  width: 5cqw;
+  height: 5cqw;
+}
+.certSample {
+  display: grid;
+  grid-template-columns: minmax(200px, 32%) 1fr;
+  align-items: center;
+  gap: 28px;
+  padding: 24px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin: 12px 0 24px;
+}
+.certSample strong {
+  font-size: 19px;
+}
+.certSample p {
+  font-size: 14px;
+  color: var(--muted);
+}
+.certDialog {
+  margin: auto;
+  width: min(94vw, 1020px, 125vh);
+  max-height: 94dvh;
+  padding: 18px;
+  background: var(--panel);
+  color: var(--ink);
+  border: none;
+  border-radius: 16px;
+}
+.certDialog::backdrop {
+  background: #071931b8;
+}
+.certActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.certActions strong {
+  margin-right: auto;
+}
+.certificate {
+  margin: 24px auto;
+  text-align: center;
+  max-width: 860px;
+}
+.certificate button {
+  margin: 14px auto;
+}
+.certPrint {
+  display: none;
+}
+.school .settingsPanel {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 28px;
+  align-items: start;
+}
+.school .settingsPanel form {
+  margin: 0;
+  max-width: none;
+  min-width: 0;
+}
+.school .settingsPanel form label {
+  justify-content: stretch;
+  grid-template-columns: 100%;
+}
+.school .settingsPanel form .admCheck {
+  justify-content: flex-start;
+  cursor: pointer;
+}
+.school .settingsPanel form input:not([type="checkbox"]),
+.school .settingsPanel textarea {
+  width: 100%;
+}
+.settingsPanel .certSample {
+  grid-template-columns: 100%;
+  margin: 0;
+  background: var(--bg);
+  gap: 18px;
+}
+@media (max-width: 1150px) {
+  .school .settingsPanel {
+    grid-template-columns: 100%;
+  }
+}
+@media (max-width: 720px) {
+  .certSample {
+    grid-template-columns: 100%;
+    padding: 16px;
+    gap: 16px;
+  }
+}
+@media print {
+  body:has(.certPrint) > :not(.certPrint),
+  .certDialog[open],
+  .certDialog::backdrop {
+    display: none !important;
+  }
+  body:has(.certPrint) {
+    background: white;
+    margin: 0;
+    padding: 0;
+    height: auto;
+    overflow: visible;
+  }
+  .certPrint {
+    display: block;
+    width: 100%;
+  }
+  .certPrint .certFrame {
+    box-shadow: none;
+  }
+}

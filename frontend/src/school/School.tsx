@@ -1,3 +1,4 @@
+import { Certificate } from "../school/Certificate";
 import { Beginner } from "./Beginner";
 import { applyCatalog, loadTemplate } from "./config";
 import { useEffect, useState, type FormEvent } from "react";
@@ -686,25 +687,18 @@ function Progress({ me, catalog }: { me: Me; catalog: Catalog }) {
         )}
       </article>
       {me.certificates.map((c) => (
-        <article className="certificate" key={c.course}>
-          <small>IoTVerse • Certificate of completion</small>
-          <h2>{me.user.display_name}</h2>
-          <p>
-            Completed the quizzes for{" "}
-            {c.title ?? catalog.courses.find((x) => x.id === c.course)?.title} ·{" "}
-            {new Date(c.issued).toLocaleDateString()}
-          </p>
-          <button
-            onClick={(e) => {
-              const el = e.currentTarget.parentElement!;
-              el.classList.add("printing");
-              window.print();
-              el.classList.remove("printing");
-            }}
-          >
-            Print / Save PDF
-          </button>
-        </article>
+        <Certificate
+          key={c.course}
+          mode="student"
+          data={{
+            learner: me.user.display_name,
+            course:
+              c.title ??
+              catalog.courses.find((x) => x.id === c.course)?.title ??
+              "Course " + c.course,
+            issued: c.issued,
+          }}
+        />
       ))}
       <article>
         <h3>Class leaderboard</h3>

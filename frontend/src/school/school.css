@@ -95,14 +95,6 @@
   margin-top: 18px;
   padding-top: 16px;
 }
-.school .certificate {
-  text-align: center;
-  border: 5px double var(--blue);
-  padding: 36px;
-}
-.certificate button {
-  margin: auto;
-}
 .widgets {
   align-items: stretch;
 }
@@ -143,22 +135,6 @@ header nav {
     padding: 15px;
   }
 }
-@media print {
-  header,
-  .school aside,
-  .school .content > :not(.printing),
-  .printing button {
-    display: none !important;
-  }
-  .school {
-    display: block;
-  }
-  .printing {
-    color: #172554 !important;
-    background: white !important;
-  }
-}
-
 .beginnerStart {
   display: flex;
   align-items: center;

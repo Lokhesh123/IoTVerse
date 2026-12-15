@@ -22,6 +22,7 @@ try {
       learner: "=Example",
       email: "test@example.org",
       course: "Basics",
+      issued: "2026-02-10T12:00:00Z",
       pass_percent: 75,
       actor: "Admin",
       device: "Demo",
@@ -29,13 +30,26 @@ try {
     };
     const json =
       key === "catalog"
-        ? { settings: {}, components: [], templates: [] }
-        : key === "me"
-          ? { user: { authority: "ADMIN", display_name: "Admin" } }
-          : {
-              rows: url.searchParams.get("search") === "missing" ? [] : [row],
-              more: page === "0",
-            };
+        ? {
+            courses: [],
+            settings: { school_name: "IoTVerse classroom" },
+            components: [],
+            templates: [],
+          }
+        : key === "admin"
+          ? {
+              metrics: {},
+              events: [],
+              courses: [],
+              templates: [],
+              assignments: [],
+            }
+          : key === "me"
+            ? { user: { authority: "ADMIN", display_name: "Admin" } }
+            : {
+                rows: url.searchParams.get("search") === "missing" ? [] : [row],
+                more: page === "0",
+              };
     return route.fulfill({ json });
   });
   await p.goto(server.resolvedUrls.local[0] + "admin");
@@ -49,6 +63,7 @@ try {
   ]) {
     await button(name).click();
     await expect(p.getByRole("table", { name })).toBeVisible();
+    await expect(p.locator(".admReport")).toHaveCSS("display", "block");
   }
   await button("Learner progress").click();
   await button("Next").click();
@@ -62,6 +77,32 @@ try {
   expect(await readFile(await (await file).path(), "utf8")).toContain(
     "'=Example",
   );
+
+  await button("Certificates").click();
+  await button("View certificate").click();
+  const dialog = p.getByRole("dialog");
+  await expect(dialog).toContainText("=Example");
+  await expect(dialog).toContainText("Basics");
+  await p.keyboard.press("Escape");
+  await p.getByRole("searchbox").fill("missing");
+  await expect(p.getByText("No matching records.")).toBeVisible();
+  await button("Preview design").click();
+  await expect(dialog).toContainText("Sample only");
+  await dialog
+    .locator(".certFrame")
+    .screenshot({ path: "test-results/design.png" });
+  const pdf = await p.pdf({
+    preferCSSPageSize: true,
+    path: "test-results/design.pdf",
+  });
+  expect(pdf.toString("latin1").match(/\/Type \/Page\b/g)?.length).toBe(1);
+  await button("Close preview").click();
+  await button("Settings").click();
+  await p.getByLabel("Classroom name").fill("Robotics Lab");
+  await expect(p.locator(".certSample")).toContainText("Robotics Lab");
+  await p
+    .locator(".settingsPanel")
+    .screenshot({ path: "test-results/settings.png" });
   console.log("Admin reports UI passed");
 } finally {
   await browser?.close();

@@ -1,3 +1,4 @@
+import { Certificate } from "../school/Certificate";
 import { useEffect, useState, type ReactNode, type FormEvent } from "react";
 import {
   Activity,
@@ -226,9 +227,11 @@ export function Admin({
     [editing, edit] = useState<string>(),
     [notice, say] = useState(""),
     [busy, wait] = useState(false);
+  const [issuer, setIssuer] = useState<string>();
   const tab = panel ?? own;
   useEffect(() => {
     edit(undefined);
+    setIssuer(undefined);
     say("");
   }, [panel]);
   const users = me.users ?? [],
@@ -444,18 +447,27 @@ export function Admin({
           </article>
         </>
       ) : (
-        <article>
-          <h3>
-            {editor && tab !== 6
-              ? editing === "0"
-                ? "Create · "
-                : "Edit · "
-              : ""}
-            {panels[tab]}
-          </h3>
+        <article className={tab === 6 ? "settingsPanel" : undefined}>
+          {tab !== 6 && (
+            <h3>
+              {editor ? (editing === "0" ? "Create · " : "Edit · ") : ""}
+              {panels[tab]}
+            </h3>
+          )}
           {editor ? (
             <form
               key={tab + "-" + editing + "-" + data.events[0]?.happened}
+              onInput={
+                tab === 6
+                  ? (e) =>
+                      setIssuer(
+                        String(
+                          new FormData(e.currentTarget).get("school_name") ??
+                            "",
+                        ),
+                      )
+                  : undefined
+              }
               onSubmit={save}
             >
               {tab === 1 && (
@@ -627,6 +639,7 @@ export function Admin({
               )}
               {tab === 6 && (
                 <>
+                  <h3>Classroom details</h3>
                   <Field
                     name="school_name"
                     label="Classroom name"
@@ -641,6 +654,7 @@ export function Admin({
                     limit={500}
                     value={settings.announcement}
                   />
+                  <h3>Student access</h3>
                   <Toggle
                     label="Allow student registration"
                     name="registration"
@@ -805,6 +819,7 @@ export function Admin({
               )}
             />
           )}
+          {tab === 6 && <Certificate school={issuer ?? settings.school_name} />}
         </article>
       )}
     </div>

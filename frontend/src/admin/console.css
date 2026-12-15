@@ -235,6 +235,10 @@
   font-weight: 500;
 }
 
+.admReport {
+  display: block;
+  min-width: 0;
+}
 .admReport .reportScroll {
   overflow-x: auto;
   border: 1px solid var(--border);

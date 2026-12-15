@@ -1,3 +1,4 @@
+import { Certificate } from "../school/Certificate";
 import { useEffect, useState } from "react";
 import { Download, RefreshCw } from "lucide-react";
 import { api } from "../school/api";
@@ -140,6 +141,7 @@ export function Reports({ name }: { name: Report }) {
   }
   return (
     <section className="admReport">
+      {name === "Certificates" && <Certificate />}
       <p>{note}</p>
       <div className="admTools">
         <input
@@ -184,6 +186,7 @@ export function Reports({ name }: { name: Report }) {
                     {label}
                   </th>
                 ))}
+                {name === "Certificates" && <th scope="col">Preview</th>}
               </tr>
             </thead>
             <tbody>
@@ -192,6 +195,18 @@ export function Reports({ name }: { name: Report }) {
                   {columns.map(([key]) => (
                     <td key={key}>{display(key, row[key])}</td>
                   ))}
+                  {name === "Certificates" && (
+                    <td>
+                      <Certificate
+                        mode="row"
+                        data={{
+                          learner: String(row.learner),
+                          course: String(row.course),
+                          issued: String(row.issued),
+                        }}
+                      />
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
