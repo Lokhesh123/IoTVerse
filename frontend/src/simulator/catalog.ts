@@ -7,6 +7,14 @@ export const modules = {
   water: ["Water level", "analog"],
   sound: ["Sound sensor", "analog"],
   humidity: ["Humidity sensor", "analog"],
+  force: ["Force pad", "analog"],
+  flex: ["Flex sensor", "analog"],
+  hall: ["Linear Hall", "analog"],
+  uv: ["UV sensor", "analog"],
+  reed: ["Reed switch", "digital"],
+  tilt: ["Tilt switch", "digital"],
+  touch: ["Touch pad", "digital"],
+  vibration: ["Vibration switch", "digital"],
   pir: ["PIR motion", "digital"],
   ir: ["IR detection", "digital"],
   flame: ["Flame sensor", "digital"],
@@ -48,8 +56,19 @@ export const modulePins = mapModules((k) =>
 );
 export const dimensions = mapModules((k) => [k === "seven" ? 208 : 144, 112]);
 export const distance = (value: number) => 2 + value * 3;
+const sensorNotes: Partial<Record<Module, string>> = {
+  force: "Slide from released to fully pressed. OUT rises with relative pressure on the virtual pad.",
+  flex: "Slide from straight to fully bent. This virtual divider produces a higher voltage as the strip bends.",
+  hall: "50% represents no field. Move toward either end to simulate opposite magnetic polarities. OUT is centered at half the supply voltage.",
+  uv: "Adjust relative ultraviolet intensity. OUT spans the ADC range. This is an uncalibrated signal, not a UV index.",
+  reed: "Toggle on to bring a magnet near the contact. The module drives OUT high while the contact is closed.",
+  tilt: "Toggle on to tip the virtual switch past its trip angle. OUT returns low when upright.",
+  touch: "Toggle on to hold a finger on the pad. Toggle off to release it. OUT follows the touch state.",
+  vibration: "Toggle on to simulate vibration above the detection threshold. Toggle off when the surface is still.",
+};
 export function moduleInfo(k: string) {
   if (!isModule(k)) return "";
+  if (sensorNotes[k]) return sensorNotes[k];
   const kind = modules[k][1];
   return {
     analog:

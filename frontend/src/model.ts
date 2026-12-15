@@ -62,7 +62,7 @@ export const part = (
     value:
       kind === "dht11" || kind === "dht22"
         ? 25
-        : kind === "pot" || kind === "lm75"
+        : kind === "pot" || kind === "lm75" || kind === "hall"
           ? 50
           : 0,
   },

@@ -40,6 +40,21 @@ In Basic electronics, open the timed blink challenge. Select Guide in the simula
 
 Use Learn → Components to explore the pin map, sketch and example circuit for each part. Classic Nano and Uno R3 use the ATmega328P execution engine and different Arduino CLI targets. The compiler accepts uno, nano, behavior or a supported native board identifier. Only one board per circuit is supported. Headers are simplified. Nano A6 and A7 are intended for analog use. [ESP32 and Arduino R4](boards.md) use a behavioral C++ runtime on the canvas, with separate native firmware downloads. Pico and Mega remain unsupported. The ESP-01 is a virtual UART bridge.
 
+### Sensor experiments
+
+In **Dashboard → Starter experiments → Automation**, open a circuit and press Run. Watch Serial as you move the slider or toggle the sensor. The Uno reads analog OUT on A0 or digital OUT on D2 and drives the output module on D9. Each sensor also has a standalone example in the simulator.
+
+| Experiment | Input to try | Expected result |
+| --- | --- | --- |
+| Pressure mat | Increase force from 50% to 70% | Bulb lights at ADC reading 600 or higher |
+| Bend to run | Bend to 10%, 50%, then 90% | Motor runs only in the middle range |
+| Magnetic field detector | Move from 50% toward either pole | Bulb lights more than 200 ADC counts from center |
+| UV indicator | Increase relative UV from 70% to 80% | Relay activates above 750 counts |
+| Cabinet light | Bring the magnet near the reed switch | Bulb turns off |
+| Tilt cutoff | Tip the platform | Motor stops |
+| Touch-controlled fan | Hold the touch pad active | Fan runs until released |
+| Vibration beacon | Toggle vibration on | Bulb lights while vibration is present |
+
 Behavioral modules include analog and digital inputs, DHT pulse responses, HC-SR04 echo timing, a 200-step STEP/DIR driver, a common-cathode seven-segment module, and a 16×2 ASCII LCD with a simulated 0x27 I²C backpack. Driver modules display an output percentage from pin duty. Mechanical loads, contact switching, detailed electrical networks and calibrated physical measurements are outside these models. Use the buzzer volume control to enable browser audio. Simulated pins and power labels are for this lab only.
 
 ## Projects and live pairing

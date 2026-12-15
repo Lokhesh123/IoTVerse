@@ -1,4 +1,5 @@
 import { lessons, sample, type Kind, type Project } from "../model";
+import { modules } from "./catalog";
 import { moduleExample } from "./modules";
 import { extraExample } from "./extra";
 import { boardLab } from "./boardLabs";
@@ -13,25 +14,44 @@ type Starter = {
 };
 
 function automatic(
-  sensor: "ldr" | "soil" | "pir" | "lm35",
-  output: "pump" | "bulb" | "fan",
+  sensor:
+    | "ldr"
+    | "soil"
+    | "pir"
+    | "lm35"
+    | "force"
+    | "flex"
+    | "hall"
+    | "uv"
+    | "reed"
+    | "tilt"
+    | "touch"
+    | "vibration",
+  output: "pump" | "bulb" | "fan" | "motor" | "relay",
   condition: string,
 ) {
   const p = moduleExample(sensor)!,
     device = moduleExample(output)!;
   p.nodes[1].position.x = 45;
-  p.nodes[1].data.value = sensor === "pir" ? 0 : sensor === "lm35" ? 25 : 60;
+  const digital = modules[sensor][1] === "digital";
+  p.nodes[1].data.value =
+    sensor === "lm35"
+      ? 25
+      : sensor === "hall"
+        ? 50
+        : sensor === "soil" || sensor === "ldr"
+          ? 60
+          : 0;
   p.nodes.push({ ...device.nodes[1], position: { x: 300, y: 25 } });
   p.edges.push(...device.edges.map((w) => ({ ...w, id: output + w.id })));
-  const read =
-    sensor === "pir"
-      ? "digitalRead(2)"
-      : sensor === "lm35"
-        ? "(analogRead(A0) * 500L + 512) / 1024"
-        : "analogRead(A0)";
+  const read = digital
+    ? "digitalRead(2)"
+    : sensor === "lm35"
+      ? "(analogRead(A0) * 500L + 512) / 1024"
+      : "analogRead(A0)";
   p.code = `void setup() {
   Serial.begin(9600);
-  pinMode(${sensor === "pir" ? "2" : "A0"}, INPUT);
+  pinMode(${digital ? "2" : "A0"}, INPUT);
   pinMode(9, OUTPUT);
 }
 
@@ -191,6 +211,86 @@ export const starters: Starter[] = [
     challenge:
       "Run the sketch and watch the onboard pixels. Swap the 800 and 400 millisecond delays. How does the visible time change?",
     make: () => boardLab("board_unor4wifi", "LED matrix"),
+  },
+  {
+    name: "Pressure mat",
+    tag: "Force pad",
+    group: "Automation",
+    art: "force",
+    desc: "Light a bulb when someone presses the mat.",
+    challenge:
+      "Raise pressure from 50% to 70%. Find the first reading that lights the bulb, then change 600 to 300 and compare.",
+    make: () => automatic("force", "bulb", "reading >= 600"),
+  },
+  {
+    name: "Bend to run",
+    tag: "Flex sensor",
+    group: "Automation",
+    art: "flex",
+    desc: "Run a motor only within a target bend range.",
+    challenge:
+      "Try 10%, 50% and 90% bend. Watch the motor stop at both extremes. Widen the range to 200 through 800.",
+    make: () => automatic("flex", "motor", "reading >= 300 && reading <= 700"),
+  },
+  {
+    name: "Magnetic field detector",
+    tag: "Linear Hall",
+    group: "Automation",
+    art: "hall",
+    desc: "Detect either magnetic polarity with one sensor.",
+    challenge:
+      "Start at 50% with no field. Try 20% and 80%. Both light the bulb. Increase the dead zone from 200 to 350 and repeat.",
+    make: () => automatic("hall", "bulb", "abs(reading - 512) > 200"),
+  },
+  {
+    name: "UV indicator",
+    tag: "Relative UV",
+    group: "Automation",
+    art: "uv",
+    desc: "Switch a virtual relay at high UV intensity.",
+    challenge:
+      "Compare 70% and 80% on the slider. Use Serial to pick a threshold near 50%. The readings are relative, without UV index calibration.",
+    make: () => automatic("uv", "relay", "reading > 750"),
+  },
+  {
+    name: "Cabinet light",
+    tag: "Reed switch",
+    group: "Automation",
+    art: "reed",
+    desc: "Switch off the light when the cabinet closes.",
+    challenge:
+      "Toggle on to bring the magnet near the switch. Check that the bulb turns off. Reverse the condition to indicate a closed door.",
+    make: () => automatic("reed", "bulb", "reading == LOW"),
+  },
+  {
+    name: "Tilt cutoff",
+    tag: "Tilt switch",
+    group: "Automation",
+    art: "tilt",
+    desc: "Stop a virtual motor when its platform tips.",
+    challenge:
+      "Toggle on to tip the platform. Compare the reading on D2 with the drive on D9. Toggle off to return the platform upright.",
+    make: () => automatic("tilt", "motor", "reading == LOW"),
+  },
+  {
+    name: "Touch-controlled fan",
+    tag: "Touch pad",
+    group: "Automation",
+    art: "touch",
+    desc: "Run the fan while the touch pad is active.",
+    challenge:
+      "Toggle the pad on and off. Change the sampling delay to 1500 milliseconds and observe how long the fan takes to respond.",
+    make: () => automatic("touch", "fan", "reading == HIGH"),
+  },
+  {
+    name: "Vibration beacon",
+    tag: "Vibration switch",
+    group: "Automation",
+    art: "vibration",
+    desc: "Light a beacon when the surface shakes.",
+    challenge:
+      "Toggle vibration on and watch Serial. Try flipping the condition to make the beacon indicate a still surface.",
+    make: () => automatic("vibration", "bulb", "reading == HIGH"),
   },
 ];
 export function starterProject(s: Starter): Project {
