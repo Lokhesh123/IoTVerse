@@ -4,10 +4,12 @@ IoTVerse combines a browser-based Uno R3 and classic Nano lab, [ESP32 and Arduin
 
 ## Quick start
 
-From the iotverse directory with Node.js 22+ installed and Docker running, run these commands in order.
+Prepare an empty database on your own MySQL server using the [server setup guide](documentation/server.md). Install Node.js 22+ and Docker Compose. Restrict port 5011 to trusted clients before starting.
 
 ```sh
 node docker/init.mjs
+# Edit .env and set DB_USER and DB_PASSWORD. Check DB_URL before continuing.
+docker compose config --quiet
 docker compose build worker behavior
 # To enable Firmware ZIP and Native UART, build these after worker.
 docker compose build native-r4 native-esp qemu
@@ -15,7 +17,7 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Open [the dashboard](http://127.0.0.1:5011). The initializer creates missing credentials in .env. Keep that file private and preserve it when updating. Override LAB_PORT, MQTT_PORT and MQTT_WS_PORT in .env as needed. See [server deployment](documentation/server.md) for the port map and proxy settings. Give Spring a few seconds to start. Use `docker compose logs api web` for diagnostics and `docker compose down` to stop. Workers are launched per request, so the tools profile stays off during normal operation.
+Open [the dashboard](http://127.0.0.1:5011). The web app listens on 0.0.0.0:5011. The initializer generates JWT_SECRET and ADMIN_CODE in .env. Keep that file private and preserve it when updating. Override LAB_PORT, MQTT_PORT and MQTT_WS_PORT in .env as needed. See [server deployment](documentation/server.md) for the port map and proxy settings. Give Spring a few seconds to start. Use `docker compose logs api web` for diagnostics and `docker compose down` to stop. Workers are launched per request, so the tools profile stays off during normal operation.
 
 **Trust boundary.** Keep this on a trusted development machine. The API has Docker socket access, which gives it control over the Docker host, and the broker accepts anyone who can reach it with no password. Never expose this deployment publicly. For shared use, move the launcher to a dedicated isolated build host and add authentication, quotas and monitoring. No sketch runs as native host code.
 
