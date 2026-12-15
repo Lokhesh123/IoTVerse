@@ -76,14 +76,14 @@ services:
   mqtt:
     build: ./mqtt
     ports:
-      - "127.0.0.1:1883:1883"
-      - "127.0.0.1:9001:9001"
+      - "127.0.0.1:${MQTT_PORT:-5012}:1883"
+      - "127.0.0.1:${MQTT_WS_PORT:-5013}:9001"
   web:
     build:
       context: .
       dockerfile: nginx/Dockerfile
     ports:
-      - "127.0.0.1:${LAB_PORT:-8088}:80"
+      - "${LAB_BIND:-127.0.0.1}:${LAB_PORT:-5011}:80"
     depends_on:
       api:
         condition: service_healthy

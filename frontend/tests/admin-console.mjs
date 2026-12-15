@@ -6,7 +6,7 @@
 import { chromium, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
-const base = process.env.LAB_URL || "http://127.0.0.1:8088";
+const base = process.env.LAB_URL || "http://127.0.0.1:5011";
 if (!process.env.ADMIN_CODE) throw Error("Run with --env-file=../.env");
 const call = async (route, body, token) => {
   const r = await fetch(base + "/api/school/" + route, {

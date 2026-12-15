@@ -12,7 +12,7 @@ Guests can practice. Signed-in learners can retry quizzes and earn a certificate
 
 ## Administration
 
-Administrators work in a separate console at **/admin** (for example http://127.0.0.1:8088/admin), with its own sign-in. Students and instructors are refused there. Administrators also see **Admin console ↗** in the classroom sidebar. Register the first administrator in the classroom under Account with ADMIN_CODE, then sign in at /admin. Only administrators can use the management endpoints. The dashboard refresh button reloads the classroom and admin data. Catalog changes appear on the next page load in other browsers.
+Administrators work in a separate console at **/admin** (for example http://127.0.0.1:5011/admin), with its own sign-in. Students and instructors are refused there. Administrators also see **Admin console ↗** in the classroom sidebar. Register the first administrator in the classroom under Account with ADMIN_CODE, then sign in at /admin. Only administrators can use the management endpoints. The dashboard refresh button reloads the classroom and admin data. Catalog changes appear on the next page load in other browsers.
 
 - **Overview** shows account and project counts, seven-day registrations, open grading work, quiz results, lesson progress, certificates and the last 30 administrative changes. Learners are counted once per course when they complete a lesson.
 - **Users** supports search, creation, display names, role changes and suspension. Administrators cannot change their own account here. Suspension revokes existing browser sessions and blocks the account's cloud telemetry keys while suspended. After restoration the user signs in again.
@@ -62,7 +62,7 @@ Cloud works like a small device console. Each device has **datastreams**, a **da
 Send a value with the device key:
 
 ```sh
-curl -X POST http://127.0.0.1:8088/api/school/send -H "X-Device-Key: <key>" \
+curl -X POST http://127.0.0.1:5011/api/school/send -H "X-Device-Key: <key>" \
   -H "Content-Type: application/json" -d '{"pin":"temp","value":"36.5"}'
 ```
 
@@ -99,7 +99,7 @@ All endpoints below are relative to /api/school. Use JSON and a Bearer JWT from 
 | pair, pair/{id}/sync, pair/{id}/input, pair/{id}/end | POST | Create, synchronize, adjust input or end a session |
 | pair/{id} | GET | Latest shared state |
 
-Run tests from frontend with LAB_URL set to http://127.0.0.1:8088. Use npm test for engine and compilation tests. Run node tests/pins.mjs, node tests/workbench.mjs, node tests/browser.mjs, node tests/parts.mjs, node tests/cloud.mjs and node tests/pin12.mjs sequentially. Classroom tests create persistent test data, so use a disposable Compose project and database for node tests/classroom.mjs, node tests/console.mjs, node tests/pair.mjs and node --env-file=../.env tests/school.mjs. The last command includes instructor and administrator checks.
+Run tests from frontend with LAB_URL set to http://127.0.0.1:5011. Use npm test for engine and compilation tests. Run node tests/pins.mjs, node tests/workbench.mjs, node tests/browser.mjs, node tests/parts.mjs, node tests/cloud.mjs and node tests/pin12.mjs sequentially. Classroom tests create persistent test data, so use a disposable Compose project and database for node tests/classroom.mjs, node tests/console.mjs, node tests/pair.mjs and node --env-file=../.env tests/school.mjs. The last command includes instructor and administrator checks.
 
 ## Sharing libraries
 

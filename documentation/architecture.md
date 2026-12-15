@@ -30,7 +30,7 @@ The browser decodes checksummed Intel HEX into ATmega328P flash. AVR8js advances
 POST /api/compile accepts application/octet-stream containing 1 to 32768 bytes of UTF-8 sketch text. Success returns JSON with hex (Intel HEX text) and diagnostics (compiler output including size information). Failures return empty hex and diagnostics. HTTP 400 indicates invalid length, 415 wrong media type, 422 a failed container or compilation, 429 busy, 503 launcher unavailable and 504 timeout. Proxy or framework errors such as 413 may have a different body.
 
 ```sh
-curl -H "Content-Type: application/octet-stream" --data-binary @sketch.ino http://127.0.0.1:8088/api/compile
+curl -H "Content-Type: application/octet-stream" --data-binary @sketch.ino http://127.0.0.1:5011/api/compile
 ```
 
 ## Cloud messaging
@@ -53,7 +53,7 @@ both directions and can send a message by hand.
 
 The browser reaches the broker at `/mqtt`, which nginx upgrades to the
 WebSocket listener, so the lab still publishes one port. The broker also listens
-on 127.0.0.1:1883 and 127.0.0.1:9001 for your own tools. It is anonymous and
+on 127.0.0.1:5012 and 127.0.0.1:5013 for your own tools. It is anonymous and
 unauthenticated, which is the same trust boundary as the Docker socket: a
 trusted development machine only.
 

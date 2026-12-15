@@ -1077,12 +1077,37 @@ pre {
   margin-top: 0;
 }
 
-.starterTools{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:18px}
-.starterTools button{font-size:13px;padding:8px 11px}
-.starterTools button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
-.starterTools input{border:1px solid var(--border);background:var(--panel);padding:9px 14px;border-radius:10px;margin-left:auto;min-width:0}
-.card .picture svg{max-width:80%}
-@media(max-width:680px){.starterTools input{width:100%}}
+.starterTools {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.starterTools button {
+  font-size: 13px;
+  padding: 8px 11px;
+}
+.starterTools button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--panel);
+}
+.starterTools input {
+  border: 1px solid var(--border);
+  background: var(--panel);
+  padding: 9px 14px;
+  border-radius: 10px;
+  margin-left: auto;
+  min-width: 0;
+}
+.card .picture svg {
+  max-width: 80%;
+}
+@media (max-width: 680px) {
+  .starterTools input {
+    width: 100%;
+  }
+}
 .tools .usb {
   border: 1px solid var(--border);
   background: var(--panel);

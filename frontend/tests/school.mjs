@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-const base = (process.env.LAB_URL || "http://127.0.0.1:8088") + "/api/school/";
+const base = (process.env.LAB_URL || "http://127.0.0.1:5011") + "/api/school/";
 const run = randomUUID(),
   password = randomUUID();
 console.log("Test account prefix", run);

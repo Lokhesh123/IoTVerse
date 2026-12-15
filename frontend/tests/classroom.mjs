@@ -9,7 +9,7 @@ p.setDefaultTimeout(7000);
 const button = (t) =>
   p.getByRole("button", { name: t, exact: true }).first().click();
 try {
-  await p.goto(process.env.LAB_URL || "http://127.0.0.1:8088");
+  await p.goto(process.env.LAB_URL || "http://127.0.0.1:5011");
   await button("Learn");
   await expect(p.getByText("From measurement to action")).toBeVisible();
   await p.getByLabel("Lesson language").selectOption("1");

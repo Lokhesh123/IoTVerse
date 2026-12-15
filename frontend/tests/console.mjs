@@ -6,7 +6,7 @@ import { chromium, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { connect } from "../src/net/mqtt.ts";
 
-const base = process.env.LAB_URL || "http://127.0.0.1:8088";
+const base = process.env.LAB_URL || "http://127.0.0.1:5011";
 const b = await chromium.launch({ channel: "chrome" });
 const p = await b.newPage({ viewport: { width: 1440, height: 960 } });
 const errors = [];

@@ -2,7 +2,7 @@ import { chromium, expect } from "@playwright/test";
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const page = await browser.newPage();
-  await page.goto(process.env.LAB_URL || "http://127.0.0.1:8088");
+  await page.goto(process.env.LAB_URL || "http://127.0.0.1:5011");
   await page.getByText("New simulation").click();
   const list = page.locator(".library button[draggable=true]");
   for (let i = 0; i < (await list.count()); i++) {

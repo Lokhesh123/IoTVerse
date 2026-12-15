@@ -4,7 +4,7 @@ try {
   const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   p.on("pageerror", console.error);
   p.setDefaultTimeout(7000);
-  await p.goto(process.env.LAB_URL || "http://127.0.0.1:8088");
+  await p.goto(process.env.LAB_URL || "http://127.0.0.1:5011");
   const open = async (name) => {
     await p.getByText(name, { exact: true }).first().click();
   };

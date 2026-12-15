@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 export const api = process.env.LAB_URL || "http://127.0.0.1:18081";
 export const broker = process.env.LAB_URL
   ? process.env.LAB_URL.replace(/^http/, "ws") + "/mqtt"
-  : "ws://127.0.0.1:9001/";
+  : "ws://127.0.0.1:5013/";
 // The launcher runs two jobs at a time, so a suite this size will be told it is
 // busy. Retry the way the HTTP contract asks clients to rather than widening
 // the limit the lab deliberately sets.

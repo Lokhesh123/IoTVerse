@@ -6,7 +6,7 @@ try {
     viewport: { width: 1600, height: 900 },
   });
   page.on("dialog", (d) => d.accept());
-  await page.goto(process.env.LAB_URL || "http://127.0.0.1:8088");
+  await page.goto(process.env.LAB_URL || "http://127.0.0.1:5011");
   await page.getByText("Blink an LED").first().click();
   const click = (name) =>
     page.getByRole("button", { name, exact: true }).click();

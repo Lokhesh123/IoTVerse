@@ -4,7 +4,7 @@ try {
   const page = await browser.newPage();
   page.on("dialog", (d) => d.accept());
   page.on("pageerror", (e) => console.error(e.message));
-  await page.goto(process.env.LAB_URL || "http://127.0.0.1:8088");
+  await page.goto(process.env.LAB_URL || "http://127.0.0.1:5011");
   await page.getByText("Blink an LED").first().click();
   const models = page.getByLabel("Board model");
   await expect(models.locator("option")).toHaveCount(439);

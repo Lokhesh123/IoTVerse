@@ -6,7 +6,7 @@ try {
   });
   page.on("pageerror", (e) => console.error(e.message));
   page.setDefaultTimeout(20000);
-  await page.goto(process.env.LAB_URL || "http://127.0.0.1:8088");
+  await page.goto(process.env.LAB_URL || "http://127.0.0.1:5011");
   const button = (name) => page.getByRole("button", { name, exact: true });
   const part = (k) => page.locator('[data-kind="' + k + '"]');
   const level = (k) => part(k).getAttribute("data-brightness").then(Number);

@@ -6,7 +6,7 @@ try {
   });
   page.on("pageerror", (e) => console.error(e.message));
   page.setDefaultTimeout(15000);
-  await page.goto(process.env.LAB_URL || "http://127.0.0.1:8088");
+  await page.goto(process.env.LAB_URL || "http://127.0.0.1:5011");
   const button = (name) => page.getByRole("button", { name, exact: true });
   const click = (name) => button(name).click();
   const panel = page.locator("pre");

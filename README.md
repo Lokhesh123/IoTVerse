@@ -15,7 +15,7 @@ docker compose up -d --build
 docker compose ps
 ```
 
-Open [the dashboard](http://127.0.0.1:8088). The initializer creates missing credentials in .env. Keep that file private and preserve it when updating. To change ports, set LAB_PORT in the existing .env. Give Spring a few seconds to start. Use `docker compose logs api web` for diagnostics and `docker compose down` to stop. Workers are launched per request, so the tools profile stays off during normal operation.
+Open [the dashboard](http://127.0.0.1:5011). The initializer creates missing credentials in .env. Keep that file private and preserve it when updating. Override LAB_PORT, MQTT_PORT and MQTT_WS_PORT in .env as needed. See [server deployment](documentation/server.md) for the port map and proxy settings. Give Spring a few seconds to start. Use `docker compose logs api web` for diagnostics and `docker compose down` to stop. Workers are launched per request, so the tools profile stays off during normal operation.
 
 **Trust boundary.** Keep this on a trusted development machine. The API has Docker socket access, which gives it control over the Docker host, and the broker accepts anyone who can reach it with no password. Never expose this deployment publicly. For shared use, move the launcher to a dedicated isolated build host and add authentication, quotas and monitoring. No sketch runs as native host code.
 
@@ -73,7 +73,7 @@ Open **Cloud messaging**. It wires an ESP-01 module to 5V, a ground pin, TX to D
 
 1. Select **Run**, then open the **Network** tab. It reports `Linked as bench` once the sketch calls `IoT.begin()`, and the module lights its lamp. Knob readings start arriving as `iotverse/bench/dial`.
 2. Type `lamp` and `1` into the send boxes and select **Send**. The message goes out to the broker and comes back to the board, which switches the LED. Send `0` to turn it off. Traffic lists both directions.
-3. Nothing here is faked. Point your own client at the broker on 127.0.0.1:1883 and you see the same traffic, and can drive the board yourself.
+3. Nothing here is faked. Point your own client at the broker on 127.0.0.1:5012 and you see the same traffic, and can drive the board yourself.
 
 ```sh
 mosquitto_sub -h 127.0.0.1 -t 'iotverse/#' -v
@@ -99,7 +99,7 @@ npm run build
 npm run dev
 ```
 
-Open [Vite](http://localhost:5173). Keep the Compose stack running for classroom routes. The development proxy forwards /api/school to port 8088, other /api calls to port 18081 and /mqtt to the broker on port 9001, so leave the mqtt service running with `docker compose up -d mqtt`. Monaco and the CPU worker are bundled locally.
+Open [Vite](http://localhost:5173). Keep the Compose stack running for classroom routes. The development proxy forwards /api/school to port 5011, other /api calls to port 18081 and /mqtt to the broker on port 5013, so leave the mqtt service running with `docker compose up -d mqtt`. Monaco and the CPU worker are bundled locally.
 
 ## Verification
 
@@ -113,7 +113,7 @@ node tests/cloud.mjs
 node tests/parts.mjs
 ```
 
-The Node suite includes unit checks and actual compilation through port 18081. It verifies the LED before and after 1000 ms and 200 ms transitions, open circuits, pull-ups, ADC-driven PWM, serial data, breadboard connectivity, corrupt HEX, project import round-trips and rejections, a compiled sketch publishing to the real broker and being switched by it, and every bus chip: the sensor reading, an unanswered address, the panel redrawing, the servo angle recovered from its pulse, the buzzer pitch and the matrix rows. The cloud and parts tests drive the same ground through the browser. The browser test uses temporary storage, exercises the editor and canvas, imports a JSON circuit and a damaged one, and deliberately submits an invalid sketch to verify a 422 and editor markers. The pin12 test moves blink to another pin and checks that bridged pins are reported and repairable from Checks. Set LAB_URL to http://127.0.0.1:8088 to exercise the Compose app instead. No fixture HEX or simulated API is substituted.
+The Node suite includes unit checks and actual compilation through port 18081. It verifies the LED before and after 1000 ms and 200 ms transitions, open circuits, pull-ups, ADC-driven PWM, serial data, breadboard connectivity, corrupt HEX, project import round-trips and rejections, a compiled sketch publishing to the real broker and being switched by it, and every bus chip: the sensor reading, an unanswered address, the panel redrawing, the servo angle recovered from its pulse, the buzzer pitch and the matrix rows. The cloud and parts tests drive the same ground through the browser. The browser test uses temporary storage, exercises the editor and canvas, imports a JSON circuit and a damaged one, and deliberately submits an invalid sketch to verify a 422 and editor markers. The pin12 test moves blink to another pin and checks that bridged pins are reported and repairable from Checks. Set LAB_URL to http://127.0.0.1:5011 to exercise the Compose app instead. No fixture HEX or simulated API is substituted.
 
 If a build fails, check Docker is running and `docker image inspect iotverse-worker` succeeds in the same daemon used by the API. Rebuild the worker if missing. On Windows preserve LF in compile.sh.
 

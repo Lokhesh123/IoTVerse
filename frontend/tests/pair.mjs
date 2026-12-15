@@ -1,7 +1,7 @@
 import {chromium,expect} from "@playwright/test"
 import {randomUUID} from "node:crypto"
 const b=await chromium.launch({channel:"chrome"})
-const url=process.env.LAB_URL||"http://127.0.0.1:8088"
+const url=process.env.LAB_URL||"http://127.0.0.1:5011"
 const prefix=randomUUID()
 console.log("Session test users",prefix)
 async function open(name){
